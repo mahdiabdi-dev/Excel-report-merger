@@ -19,8 +19,7 @@ nobody has to copy and paste them together by hand.
 - Continues if one file is unreadable instead of crashing
 
 ## Status
-Cleaning, merging and Excel report output work. Not implemented yet:
-- Automated tests
+Cleaning, merging, Excel report output and automated tests work. Not implemented yet:
 - Safe handling of rows that look duplicated but are real sales (see below)
 
 ## Requirements
@@ -73,6 +72,12 @@ Desk Lamp        49  10780
 USB Flash        28   4200
  Notebook        66   2970
  Pen Pack        67   2010
+```
+## Running the tests
+
+```bash
+python -m pip install pytest
+python -m pytest -v
 ```
 
 ## Sample data
