@@ -1,7 +1,7 @@
-# Excel-report-merger# Excel Report Merger
+# Excel Report Merger
 
 A Python command-line tool that reads several Excel sales files from a folder,
-cleans them, and merges them into one table.
+cleans them, merges them, and saves one Excel report with sales summaries.
 
 Small businesses often keep monthly sales in separate Excel files with
 slightly different layouts. This tool handles the usual inconsistencies so
@@ -12,23 +12,23 @@ nobody has to copy and paste them together by hand.
 - Standardizes column names, so `Qty`, `quantity` and `Quantity ` all become `Quantity`
 - Removes completely empty rows and exact duplicate rows
 - Trims extra spaces in product names, so `"Notebook "` and `"Notebook"` match
-- Converts the `Date` column to real dates
+- Converts dates to real dates and quantity/price to numbers
+- Adds a `Total` column (Quantity x Price) and sales summaries per month and per product
+- Saves everything to one Excel file with `--output`
 - Skips files with missing required columns and tells you which ones
 - Continues if one file is unreadable instead of crashing
 
 ## Status
-Cleaning and merging work. The merged table is currently **printed in the
-terminal only**. Not implemented yet:
-- Saving the result to an Excel file
-- A summary report (for example, total sales per month or per product)
+Cleaning, merging and Excel report output work. Not implemented yet:
 - Automated tests
+- Safe handling of rows that look duplicated but are real sales (see below)
 
 ## Requirements
 - Python 3
 - `pandas` and `openpyxl`
 
 ```bash
-python -m pip install pandas openpyxl
+python -m pip install -r requirements.txt
 ```
 
 ## Usage
@@ -39,10 +39,16 @@ Generate three fake sample files (they contain deliberate problems):
 python generate_sample_data.py
 ```
 
-Run the merger on a folder:
+Preview the result in the terminal (nothing is saved):
 
 ```bash
 python merger.py sample_data
+```
+
+Save the report as an Excel file (sheets: Merged data, By month, By product):
+
+```bash
+python merger.py sample_data --output output/report.xlsx
 ```
 
 ## Example output
@@ -53,7 +59,20 @@ sales_jan.xlsx: 16 -> 15 rows after cleaning
 sales_mar.xlsx: 15 -> 15 rows after cleaning
 
 Total rows after merging: 45
-Products found: ['Backpack', 'Desk Lamp', 'Notebook', 'Pen Pack', 'USB Flash']
+
+Sales per month:
+  Month  Quantity  Total
+2026-01        91   6950
+2026-02        79  15020
+2026-03        79  11640
+
+Sales per product:
+  Product  Quantity  Total
+ Backpack        39  13650
+Desk Lamp        49  10780
+USB Flash        28   4200
+ Notebook        66   2970
+ Pen Pack        67   2010
 ```
 
 ## Sample data
@@ -82,6 +101,8 @@ part of the row. This is not implemented yet.
 - Only `.xlsx` files are read (not `.xls` or `.csv`).
 - Expected columns: Date, Product, Quantity, Price. Other names need to be
   added to the `COLUMN_NAMES` dictionary in `merger.py`.
+- Values in the report are fixed numbers, not live Excel formulas. If you edit
+  the `Merged data` sheet by hand, the summary sheets do not update.
 
 ## Author
 Mahdi, [GitHub](https://github.com/mahdiabdi-dev)
